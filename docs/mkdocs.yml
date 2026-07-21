@@ -39,6 +39,9 @@ nav:
       - AWS HTTPS settings: advanced/aws_https_settings.md
       - OAuth2 settings: advanced/oauth2_settings.md
       - Auto labeling settings: advanced/auto_labelling_config.md
+  - Local setup with Docker: local_setup.md
+  - Current Architecture: current_architecture.md
+  - Implementation Records: implementation_records.md
   - Developer guide: developer_guide.md
   - FAQ: faq.md
   - Code of conduct: CODE_OF_CONDUCT.md

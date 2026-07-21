@@ -43,6 +43,25 @@
         <v-dialog v-model="dialogShortcut">
           <form-keyboard-shortcut @click:close="dialogShortcut = false" />
         </v-dialog>
+
+        <button-export-review
+          @click:export="dialogExport = true"
+          @click:review-export="dialogReviewExport = true"
+        />
+        <v-dialog v-model="dialogExport" max-width="500px">
+          <form-export-modal
+            :project-id="$route.params.id"
+            :example-id="docId"
+            @click:cancel="dialogExport = false"
+          />
+        </v-dialog>
+        <v-dialog v-model="dialogReviewExport" fullscreen hide-overlay transition="dialog-bottom-transition">
+          <form-review-modal
+            :project-id="$route.params.id"
+            :example-id="docId"
+            @click:close="dialogReviewExport = false"
+          />
+        </v-dialog>
       </v-btn-toggle>
       <slot />
       <v-spacer />
@@ -64,6 +83,7 @@ import Vue from 'vue'
 import ButtonAutoLabeling from './buttons/ButtonAutoLabeling.vue'
 import ButtonClear from './buttons/ButtonClear.vue'
 import ButtonComment from './buttons/ButtonComment.vue'
+import ButtonExportReview from './buttons/ButtonExportReview.vue'
 import ButtonFilter from './buttons/ButtonFilter.vue'
 import ButtonGuideline from './buttons/ButtonGuideline.vue'
 import ButtonOrder from './buttons/ButtonOrder.vue'
@@ -73,14 +93,17 @@ import ButtonKeyboardShortcut from './buttons/ButtonKeyboardShortcut.vue'
 import FormAutoLabeling from './forms/FormAutoLabeling.vue'
 import FormClearLabel from './forms/FormClearLabel.vue'
 import FormComment from './forms/FormComment.vue'
+import FormExportModal from './forms/FormExportModal.vue'
 import FormGuideline from './forms/FormGuideline.vue'
 import FormKeyboardShortcut from './forms/FormKeyboardShortcut.vue'
+import FormReviewModal from './forms/FormReviewModal.vue'
 
 export default Vue.extend({
   components: {
     ButtonAutoLabeling,
     ButtonClear,
     ButtonComment,
+    ButtonExportReview,
     ButtonFilter,
     ButtonGuideline,
     ButtonOrder,
@@ -90,8 +113,10 @@ export default Vue.extend({
     FormAutoLabeling,
     FormClearLabel,
     FormComment,
+    FormExportModal,
     FormGuideline,
-    FormKeyboardShortcut
+    FormKeyboardShortcut,
+    FormReviewModal
   },
 
   props: {
@@ -124,7 +149,9 @@ export default Vue.extend({
       dialogAutoLabeling: false,
       dialogClear: false,
       dialogComment: false,
+      dialogExport: false,
       dialogGuideline: false,
+      dialogReviewExport: false,
       dialogShortcut: false,
       errorMessage: ''
     }

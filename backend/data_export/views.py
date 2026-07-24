@@ -65,9 +65,18 @@ class ExampleExportPreviewAPI(APIView):
 
         project = get_object_or_404(Project, pk=project_id)
         examples = ExportedExample.objects.filter(project=project, pk=example_id)
+        if not examples.exists():
+            return Response({"detail": "Example not found."}, status=status.HTTP_404_NOT_FOUND)
 
-        formatters = create_formatter(project, file_format)
-        writer = create_writer(file_format)
+        try:
+            formatters = create_formatter(project, file_format)
+            writer = create_writer(file_format)
+        except (KeyError, ValueError):
+            return Response(
+                {"detail": f"Format '{file_format}' is not supported for this project."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         labels = create_labels(project, examples, user=request.user)
         comments = create_comment(examples, user=request.user)
 
@@ -97,9 +106,18 @@ class ExampleExportDownloadAPI(APIView):
 
         project = get_object_or_404(Project, pk=project_id)
         examples = ExportedExample.objects.filter(project=project, pk=example_id)
+        if not examples.exists():
+            return Response({"detail": "Example not found."}, status=status.HTTP_404_NOT_FOUND)
 
-        formatters = create_formatter(project, file_format)
-        writer = create_writer(file_format)
+        try:
+            formatters = create_formatter(project, file_format)
+            writer = create_writer(file_format)
+        except (KeyError, ValueError):
+            return Response(
+                {"detail": f"Format '{file_format}' is not supported for this project."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         labels = create_labels(project, examples, user=request.user)
         comments = create_comment(examples, user=request.user)
 
@@ -112,4 +130,5 @@ class ExampleExportDownloadAPI(APIView):
         response = HttpResponse(buffer.getvalue(), content_type="text/plain; charset=utf-8")
         response["Content-Disposition"] = f'attachment; filename="example_{example_id}.{writer.extension}"'
         return response
+
 

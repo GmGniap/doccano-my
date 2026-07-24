@@ -55,6 +55,7 @@
 <script lang="ts">
 import Vue from 'vue'
 import { mdiClose, mdiContentCopy, mdiDownload } from '@mdi/js'
+import ApiService from '~/services/api.service'
 
 export default Vue.extend({
   props: {
@@ -74,7 +75,7 @@ export default Vue.extend({
       mdiContentCopy,
       mdiDownload,
       selectedFormat: 'JSONL',
-      availableFormats: ['JSONL', 'JSON', 'CSV', 'fastText', 'CoNLL'],
+      availableFormats: ['JSONL', 'JSON', 'CSV', 'fastText'],
       previewContent: '',
       loading: false,
       snackbar: false
@@ -87,21 +88,41 @@ export default Vue.extend({
     }
   },
 
-  mounted() {
-    this.fetchPreview()
+  async mounted() {
+    await this.fetchFormats()
+    await this.fetchPreview()
   },
 
   methods: {
+    async fetchFormats() {
+      try {
+        const response = await ApiService.get(`projects/${this.projectId}/download-format`)
+        if (Array.isArray(response.data) && response.data.length > 0) {
+          const formats = response.data.map((f: any) => f.name)
+          this.availableFormats = formats
+          if (!formats.includes(this.selectedFormat)) {
+            this.selectedFormat = formats[0]
+          }
+        }
+      } catch (e) {
+        // Fallback to default format options
+      }
+    },
+
     async fetchPreview() {
+      if (!this.exampleId || isNaN(Number(this.exampleId))) {
+        this.previewContent = '// No active example selected.'
+        return
+      }
       this.loading = true
       try {
-        const response = await this.$axios.$get(
-          `/projects/${this.projectId}/examples/${this.exampleId}/export-preview`,
+        const response = await ApiService.get(
+          `projects/${this.projectId}/examples/${this.exampleId}/export-preview`,
           {
             params: { format: this.selectedFormat }
           }
         )
-        this.previewContent = response.content
+        this.previewContent = response.data.content
       } catch (error) {
         this.previewContent = '// Error generating export preview.'
       } finally {
@@ -120,8 +141,17 @@ export default Vue.extend({
     },
 
     downloadFile() {
-      const url = `/api/projects/${this.projectId}/examples/${this.exampleId}/export-download?format=${this.selectedFormat}`
-      window.open(url, '_blank')
+      if (this.previewContent && !this.previewContent.startsWith('//')) {
+        const blob = new Blob([this.previewContent], { type: 'text/plain;charset=utf-8' })
+        const link = document.createElement('a')
+        link.href = URL.createObjectURL(blob)
+        link.download = `example_${this.exampleId}.${this.selectedFormat.toLowerCase()}`
+        link.click()
+        URL.revokeObjectURL(link.href)
+      } else {
+        const url = `/v1/projects/${this.projectId}/examples/${this.exampleId}/export-download?format=${this.selectedFormat}`
+        window.open(url, '_blank')
+      }
     }
   }
 })

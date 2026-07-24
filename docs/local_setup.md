@@ -87,8 +87,11 @@ For production-like testing or local development, use Docker Compose. This stack
 * **Frontend**: Nginx serving Vue/Nuxt static files & proxying requests
 * **PostgreSQL**: Relational database
 * **RabbitMQ**: Message broker for Celery background tasks
-* **Celery**: Background task worker for dataset imports/exports
+* **Celery**: Background task worker for batch dataset imports and full-project ZIP exports
 * **Flower**: Celery monitoring dashboard
+
+> [!NOTE]
+> **Celery Dependency**: Celery workers are required for processing **large batch dataset imports** and **full-project dataset ZIP exports**. For single-item **In-Editor Export & Review** in the annotation view, formatting is processed synchronously in-memory, so Celery is not required for in-editor reviews.
 
 ### Step 1: Prepare Environment File
 

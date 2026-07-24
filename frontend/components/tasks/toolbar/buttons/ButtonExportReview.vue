@@ -1,8 +1,9 @@
 <template>
   <v-menu offset-y>
     <template #activator="{ on, attrs }">
-      <v-btn icon v-bind="attrs" v-on="on">
-        <v-icon>{{ mdiFileExportOutline }}</v-icon>
+      <v-btn text v-bind="attrs" v-on="on" class="text-capitalize">
+        <v-icon left>{{ mdiFileExportOutline }}</v-icon>
+        Export &amp; Review
       </v-btn>
     </template>
     <v-list dense>

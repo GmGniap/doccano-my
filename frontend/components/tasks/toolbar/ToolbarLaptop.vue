@@ -43,6 +43,7 @@
         <v-dialog v-model="dialogShortcut">
           <form-keyboard-shortcut @click:close="dialogShortcut = false" />
         </v-dialog>
+
       </v-btn-toggle>
       <slot />
       <v-spacer />

@@ -59,7 +59,8 @@ class ExportedSpan(Span):
         }
 
     def to_tuple(self):
-        return self.start_offset, self.end_offset, self.label.text
+        sub_text = self.example.text[self.start_offset : self.end_offset] if self.example and self.example.text else ""
+        return self.start_offset, self.end_offset, self.label.text, sub_text
 
     class Meta:
         proxy = True

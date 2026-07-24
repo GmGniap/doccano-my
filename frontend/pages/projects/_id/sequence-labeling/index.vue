@@ -80,6 +80,11 @@
           </v-card-text>
         </v-expand-transition>
       </v-card>
+      <live-annotation-preview
+        :text="doc.text"
+        :annotations="annotations"
+        :label-types="spanTypes"
+      />
       <list-metadata :metadata="doc.meta" class="mt-4" />
     </template>
   </layout-text>
@@ -93,6 +98,7 @@ import LayoutText from '@/components/tasks/layout/LayoutText'
 import ListMetadata from '@/components/tasks/metadata/ListMetadata'
 import EntityEditor from '@/components/tasks/sequenceLabeling/EntityEditor.vue'
 import AnnotationProgress from '@/components/tasks/sidebar/AnnotationProgress.vue'
+import LiveAnnotationPreview from '@/components/tasks/sidebar/LiveAnnotationPreview.vue'
 import ToolbarLaptop from '@/components/tasks/toolbar/ToolbarLaptop'
 import ToolbarMobile from '@/components/tasks/toolbar/ToolbarMobile'
 
@@ -102,6 +108,7 @@ export default {
     EntityEditor,
     LayoutText,
     ListMetadata,
+    LiveAnnotationPreview,
     ToolbarLaptop,
     ToolbarMobile
   },
